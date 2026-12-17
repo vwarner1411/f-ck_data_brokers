@@ -10,7 +10,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-from . import VERSION, addresses, cloudmail, errors, formcheck, inbound, laws, mailsettings, outbound, pages, person, prompts, records, registry, replies, roster, storage, tracker
+from . import VERSION, addresses, clock, cloudmail, errors, formcheck, handoff, inbound, laws, mailsettings, outbound, pages, person, prompts, records, registry, replies, roster, storage, tracker
 
 
 def pick_place(default):
@@ -365,9 +365,15 @@ def do_chase(state):
         print('\n' + item['broker'] + ' ' + item['why'] + '.\nComplain to ' + item['regulator'] + '. ' + item['how'] + '\nInclude: ' + item['include'])
 
 
-def do_inbox(state):
-    missing = []
-    if mailsettings.load(person.need_profile(state)).get('transport') in cloudmail.PROVIDERS:
+def do_inbox(state, wanted=False, folder=''):
+    missing, source = [], None
+    if wanted:
+        return print(json.dumps(handoff.wanted(state), indent=1, ensure_ascii=False))
+    if folder:  # mail a connector saved as files: no mailbox is opened
+        source = handoff.Folder(folder)
+        found = inbound.inbox(state, source=source)
+        state['handoff_read'] = clock.now()
+    elif mailsettings.load(person.need_profile(state)).get('transport') in cloudmail.PROVIDERS:
         found = inbound.inbox(state, missing=missing, interactive=True)
     else:
         inbound.imap_host(state['profile'])
@@ -377,8 +383,14 @@ def do_inbox(state):
         print('\nSet aside by an automatic run, for you to read in your mailbox:\n' + '\n'.join(state.pop('to_read')))
     if missing:
         print('\n' + inbound.MISSING_FOLDERS + ', '.join(missing))
+    if source and source.skipped:
+        print('\nNot read, because they are not a saved message I can take apart: ' + ', '.join(source.skipped[:20]))
     if any(item['answer'] and item['answer'].get('to', True) for item in found):
         print('\nReview your answers here, then run "send".\n  ' + pages.write_send_page(state))
+
+
+def do_outbox(state, limit=20):
+    print(json.dumps(handoff.waiting(state, limit), indent=1, ensure_ascii=False))
 
 
 def do_more(state):
