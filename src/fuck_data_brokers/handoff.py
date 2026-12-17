@@ -61,7 +61,8 @@ def wanted(state):
                         + [start + 'from:(' + ' OR '.join(domains[n:n + AT_ONCE]) + ')' for n in range(0, len(domains), AT_ONCE)],
             'how': 'Save each message found as one file in an empty folder, then run: inbox --from FOLDER. A file is the raw message (.eml), or .json with '
                    '"id", "from", "subject", "date", "body" and, when the mailbox shows them, "message_id", "in_reply_to", "references" and "authentication_results". '
-                   'Copy every value as the mailbox gives it, the whole body included. A message saved before is not read twice.'}
+                   'Copy every value as the mailbox gives it, the whole body included. A message saved before is not read twice. '
+                   'A connector may not show mail filed as spam; the person looks there themselves.'}
 
 
 def when(value):
@@ -91,7 +92,7 @@ def as_mail(data):
         if line(key):
             message[header] = line(key)
     number = re.sub(r'[^A-Za-z0-9._-]', '', line('id'))
-    ident = line('message_id') or (number and '<' + number + '@connector.invalid>')  # the mailbox's own number for it tells it apart next time
+    ident = line('message_id') or (number and '<' + number + '@connector.example>')  # the mailbox's own number for it tells it apart next time
     if ident:
         message['Message-ID'] = ident
     stamp = when(data.get('date'))

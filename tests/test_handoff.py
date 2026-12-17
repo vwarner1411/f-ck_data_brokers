@@ -121,7 +121,7 @@ class HandoffTests(FdbCase):
         self.assertEqual([item['kind'] for item in found], ['stranger', 'unconfirmed', 'done'], 'only the broker\'s own address naming the request is acted on')
         self.assertEqual(request['state'], 'done')
         self.assertEqual(source.skipped, ['broken.json'])
-        self.assertNotIn('<m0@connector.invalid>', self.state['read'], 'mail from before the letter went out is no answer to it, and is not read')
+        self.assertNotIn('<m0@connector.example>', self.state['read'], 'mail from before the letter went out is no answer to it, and is not read')
         self.assertEqual(inbound.inbox(self.state, source=handoff.Folder(self.mail.name)), [], 'a message saved again is not read twice')
 
     def test_a_raw_message_is_read_as_it_is_and_a_failed_sender_check_changes_nothing(self):
@@ -143,7 +143,7 @@ class HandoffTests(FdbCase):
         message = email.message_from_bytes(raw, policy=email.policy.default)
         self.assertEqual(message.get_all('From'), ['x@collector.example.net'])
         self.assertIsNone(message['Authentication-Results'])
-        self.assertEqual(message['Message-ID'], '<abc9@connector.invalid>')
+        self.assertEqual(message['Message-ID'], '<abc9@connector.example>')
 
     def test_the_inbox_command_reads_a_folder_and_remembers_when(self):
         request = self.sent_request()
