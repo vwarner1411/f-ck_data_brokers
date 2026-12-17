@@ -217,6 +217,20 @@ Your AI will ask who you are, fetch the broker list, write the letters, read the
 
 If your AI has a browser, it can fill in a broker's form while you watch. You still do the CAPTCHA and press submit yourself.
 
+### Let your AI's mail connector carry the mail
+
+Some places cannot reach a mail server at all, such as a scheduled AI session in the cloud. There the tool does not sign in to your mailbox. Your assistant's own mail connector moves the mail, and the tool still decides what goes and what a reply means:
+
+```
+python fuck_data_brokers.py outbox
+python fuck_data_brokers.py inbox --wanted
+python fuck_data_brokers.py inbox --from saved-replies
+```
+
+`outbox` prints what `send` would send now, and sends nothing. The assistant sends each one and records it with `sent`. `inbox --wanted` prints the searches that find mail about your requests. The assistant saves what it finds as files, and `inbox --from` reads them by the same rules as mail read from your mailbox: only the broker's own address, naming your request, changes anything.
+
+First letters are held until you have answered the warning, exactly as with `send`. [Run it from a scheduled Claude session](docs/scheduled-claude-session.md) has the whole weekly routine.
+
 They used AI to build a file on you. Use AI to make them delete it.
 
 ## What the excuses mean

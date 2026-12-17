@@ -5,3 +5,13 @@ dist/
 *.egg-info/
 update.txt
 message.txt
+# A person's records never belong in this repository; tests/test_repository.py checks the same.
+.fuck_data_brokers/
+records/
+outbox/
+state.json
+state.bak
+mail.json
+*.eml
+send.html
+forms.html

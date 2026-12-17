@@ -310,7 +310,7 @@ def imap_folder(name):
     return '"' + wire.replace('\\', '\\\\').replace('"', '\\"') + '"' if re.search(r'[ "\\]', wire) else wire
 
 
-def inbox(state, password=None, connect=None, missing=None, interactive=False):
+def inbox(state, password=None, connect=None, missing=None, interactive=False, source=None):
     """Read the brokers' replies straight from your own mailbox, the way a mail app does: this computer to your
     provider, nobody in between. It only looks, it changes nothing there, and it asks only for mail about your requests:
     mail whose subject carries one of your references or whose In-Reply-To or References header quotes a letter's
@@ -322,7 +322,8 @@ def inbox(state, password=None, connect=None, missing=None, interactive=False):
     from the broker's own mail domain and names the request, by its reference or by answering the Message-ID its letter
     went out with, or is a bounce that names the address the letter goes to now and says the letter failed. Mail from
     the broker's domain that does not name the request, such as a receipt from a company you are also a customer of, and
-    mail from any other address that answers a letter's Message-ID, is listed for you to read and changes nothing."""
+    mail from any other address that answers a letter's Message-ID, is listed for you to read and changes nothing.
+    With a source (handoff.Folder: mail a connector saved as files) no mailbox is opened; the same rules read the files."""
     profile, out, seen = person.need_profile(state), [], set(state.get('read', []))
     mine = {address.lower() for address in person.own_emails(profile)}
     sent = {ref: r for ref, r in state['requests'].items() if r['sent_at'] and r['state'] != 'draft'}
@@ -369,9 +370,9 @@ def inbox(state, password=None, connect=None, missing=None, interactive=False):
     first = min((r['sent_at'] for r in sent.values()), default=0)
     settings = mailsettings.load(profile)
     try:
-        if settings.get('transport') in cloudmail.PROVIDERS:
+        if source is not None or settings.get('transport') in cloudmail.PROVIDERS:
             if sent:
-                client = cloudmail.connect(settings, interactive)
+                client = source or cloudmail.connect(settings, interactive)
                 for sender, subject, ident, arrived, thread, download in client.messages(first - clock.DAY):
                     pick = match_header(sender, subject, ident, arrived, thread)
                     if pick:

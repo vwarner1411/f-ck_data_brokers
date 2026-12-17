@@ -33,7 +33,9 @@ COMMANDS = [
     ('chase', 'reminders and complaint routes', []), ('share', 'print what you taught it, with nothing about you in it, to post as an issue', []),
     ('teach', 'it misread a reply: tell it what a few words meant, and it reads the next one itself', [('kind', {}), ('phrase', {})]),
     ('auto', 'the whole routine in one command; put it on a schedule', [('--limit', dict(type=int, default=20, help='how many new letters each run (default 20)')), ('--send', dict(action='store_true', help='also send using configured mail credentials')), ('--inbox', dict(action='store_true', help='also read replies from your mailbox'))]),
-    ('inbox', 'read the brokers\' replies straight from your own mailbox; it only looks', []),
+    ('inbox', 'read the brokers\' replies straight from your own mailbox; it only looks', [('--wanted', dict(action='store_true', help='for a mail connector: print the mailbox searches that find mail about your requests, as JSON; it reads nothing')),
+                                                                                        ('--from', dict(dest='folder', default='', metavar='FOLDER', help='read the messages a mail connector saved in this folder (.eml or .json) instead of signing in to a mailbox'))]),
+    ('outbox', 'for a mail connector: what "send" would send now, as JSON; it sends nothing', [('--limit', dict(type=int, default=20, help='how many first letters (default 20)'))]),
     ('update', 'which version this is, and how to get a newer one; it changes nothing itself', []),
     ('password', 'is a password of yours in a known leak? only 5 characters of its fingerprint leave your computer', []),
     ('status', 'where things stand', []), ('more', 'free official steps beyond brokers, for where you live', []), ('mcp', 'run as an MCP server for your AI', []),
@@ -42,7 +44,8 @@ COMMANDS = [
 
 # What `COMMAND --help` adds below the options. Issue 174: a mail rule can file replies away from INBOX.
 EPILOGS = {'inbox': 'Over IMAP it reads INBOX and the folder your server marks as junk (spam). To read other folders instead, set FDB_IMAP_FOLDERS to their names, comma separated, '
-                    'for example INBOX,Brokers. A name your mailbox does not have is reported. Microsoft Graph and Gmail sign-in read the Inbox only.'}
+                    'for example INBOX,Brokers. A name your mailbox does not have is reported. Microsoft Graph and Gmail sign-in read the Inbox only. '
+                    'Where this computer cannot reach a mail server, an AI assistant\'s mail connector can carry the mail: see "outbox", --wanted and --from.'}
 
 
 def main(argv=None):
@@ -95,7 +98,7 @@ def run_command(args):
         'letters': lambda: commands.do_letters(state, args.limit, args.match, args.everything), 'apps': lambda: commands.do_apps(state, args.text, args.off, args.on), 'find': lambda: commands.do_find(state, args.text), 'list': lambda: commands.do_list(state, args.text, args.page, args.hide, args.theirs), 'skip': lambda: commands.do_skip(state, args.text, args.undo),
         'business': lambda: commands.do_business(state, args.switch), 'noid': lambda: commands.do_noid(state, args.ref), 'checkform': lambda: commands.do_checkform(state, args.ref, args.url), 'send': lambda: commands.do_send(state, args.limit), 'forms': lambda: commands.do_forms(state, args.limit, args.match),
         'formproblem': lambda: commands.do_form_problem(state, args.ref, args.reason),
-        'sent': lambda: print('Marked as sent: ' + (', '.join(tracker.record_sent(state, args.refs)) or 'nothing')), 'reply': lambda: commands.do_reply(state, args.ref, args.file), 'auto': lambda: commands.do_auto(state, args.limit, args.send, args.inbox), 'inbox': lambda: commands.do_inbox(state),
+        'sent': lambda: print('Marked as sent: ' + (', '.join(tracker.record_sent(state, args.refs)) or 'nothing')), 'reply': lambda: commands.do_reply(state, args.ref, args.file), 'auto': lambda: commands.do_auto(state, args.limit, args.send, args.inbox), 'inbox': lambda: commands.do_inbox(state, args.wanted, args.folder), 'outbox': lambda: commands.do_outbox(state, args.limit),
         'teach': lambda: print('Learned. Rules you taught it: ' + str(replies.teach(state, args.kind, args.phrase)['rules_you_taught']) + '. Run "share" to give them to everyone.'),
         'share': lambda: print('\n'.join(replies.share(state)) or 'Nothing taught yet.'),
     }
