@@ -25,7 +25,7 @@ One thing the Gmail connector cannot do: it does not show mail that Gmail filed 
 
 ## What you set up once
 
-1. **A private repository**, with a `records` folder, a copy of this tool in `tool`, and two small scripts: `bin/fdb` runs the tool with `FDB_HOME` set to `records`, and `bin/save` commits and pushes the records after checking that the repository is private.
+1. **A private repository**, with a `records` folder, a copy of this tool in `tool`, and two small scripts: `bin/fdb` runs the tool with `FDB_HOME` set to `records` and refuses when that folder holds no records, and `bin/save` commits and pushes the records after checking that the repository is private.
 2. **The Gmail connector**, connected in Claude's connector settings, for the mailbox you gave as your first email in setup. For unattended runs its `search_threads`, `get_thread` and `send_message` tools must be allowed without asking each time.
 3. **Your details**, saved once with `setup` (or by the assistant, from what you tell it; it never guesses them).
 4. **Your answer to the warning.** Some companies may not hold you yet, and the letter gives them your name and email. First letters are held until you have said yes.
@@ -48,7 +48,7 @@ You are running one person's deletion requests for them, unattended. They are th
 
 1. **Find your tools.**
    - Work in the checkout of the private records repository. Pull it first. Below, `fdb` stands for `bin/fdb` there.
-   - Run `fdb status`. If it says to run setup, or the records repository is missing, stop here and report that. Never start a fresh record: an empty folder leads to duplicate letters.
+   - Run `fdb status`. If it refuses because there are no records, shows nobody under `you`, or the records repository is missing, stop here and report that. Never start a fresh record: an empty folder leads to duplicate letters.
    - You need the Gmail connector's `search_threads`, `get_thread` and `send_message`. If searching or reading is missing, skip step 2. If sending is missing, skip step 4. Say so in the report.
 
 2. **Read the replies.**
